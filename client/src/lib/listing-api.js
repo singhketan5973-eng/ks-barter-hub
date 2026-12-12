@@ -28,3 +28,12 @@ export const fetchMyListings = (params = {}) => api(`/listings/mine${buildQuery(
 
 export const suggestCategories = (data) =>
   api('/categories/suggest', { method: 'POST', body: data });
+
+export function uploadListingPhoto(listingId, file) {
+  const form = new FormData();
+  form.append('photo', file);
+  return api(`/listings/${listingId}/photos`, { method: 'POST', body: form });
+}
+
+export const deleteListingPhoto = (listingId, photoId) =>
+  api(`/listings/${listingId}/photos/${photoId}`, { method: 'DELETE' });

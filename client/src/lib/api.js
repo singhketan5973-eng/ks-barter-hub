@@ -16,17 +16,18 @@ async function send(path, { method = 'GET', body, headers, ...options } = {}) {
     throw new ApiError(0, 'NEXT_PUBLIC_API_URL is not set');
   }
 
+  const isForm = typeof FormData !== 'undefined' && body instanceof FormData;
+
   let response;
   try {
     response = await fetch(`${API_URL}${path}`, {
       method,
       credentials: 'include',
       headers: {
-        ...(body !== undefined && { 'Content-Type': 'application/json' }),
+        ...(body !== undefined && !isForm && { 'Content-Type': 'application/json' }),
         ...headers,
       },
-      body: body !== undefined ? JSON.stringify(body) : undefined,
-      ...options,
+      body: body === undefined ? undefined : isForm ? body : JSON.stringify(body),
     });
   } catch {
     throw new ApiError(0, 'Cannot reach the server. Check your connection and try again.');

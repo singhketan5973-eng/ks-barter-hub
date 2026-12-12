@@ -4,10 +4,11 @@ import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useAuth } from '@/components/auth/AuthProvider';
 import { ListingForm } from '@/components/listings/ListingForm';
+import { UploadedPhotos } from '@/components/listings/UploadedPhotos';
 import { Alert } from '@/components/ui/Alert';
 import { fetchListing } from '@/lib/listing-api';
 
-export function EditListing({ listingId, categories }) {
+export function EditListing({ listingId, categories, photosFailed = false }) {
   const { user } = useAuth();
   const [state, setState] = useState({ status: 'loading' });
 
@@ -19,8 +20,9 @@ export function EditListing({ listingId, categories }) {
         if (!cancelled) setState({ status: 'ready', listing });
       })
       .catch((err) => {
-        if (!cancelled)
+        if (!cancelled) {
           setState({ status: 'error', notFound: err.status === 404 || err.status === 400 });
+        }
       });
 
     return () => {
@@ -72,5 +74,16 @@ export function EditListing({ listingId, categories }) {
     );
   }
 
-  return <ListingForm mode="edit" categories={categories} listing={listing} />;
+  return (
+    <>
+      {photosFailed && (
+        <Alert variant="warning" className="mt-8">
+          Your listing was posted, but some photos could not be uploaded. You can add them again
+          below.
+        </Alert>
+      )}
+      <UploadedPhotos listingId={listing.id} initialPhotos={listing.photos ?? []} />
+      <ListingForm mode="edit" categories={categories} listing={listing} />
+    </>
+  );
 }

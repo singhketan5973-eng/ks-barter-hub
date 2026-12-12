@@ -13,9 +13,11 @@ import { FormField } from '@/components/ui/FormField';
 import { SelectField } from '@/components/ui/SelectField';
 import { flattenCategories } from '@/lib/categories';
 import { applyApiErrors } from '@/lib/form-errors';
-import { createListing, updateListing } from '@/lib/listing-api';
+import { createListing, updateListing, uploadListingPhoto } from '@/lib/listing-api';
 import { useCategorySuggestions } from '@/lib/useCategorySuggestions';
 import { listingSchema } from '@/lib/validation';
+import { PendingPhotos } from '@/components/listings/PendingPhotos';
+import { usePendingPhotos } from '@/lib/usePendingPhotos';
 
 const FIELDS = [
   'kind',
@@ -113,6 +115,7 @@ export function ListingForm({ mode = 'create', categories, listing }) {
   const router = useRouter();
   const [formError, setFormError] = useState('');
   const [picked, setPicked] = useState(null);
+  const pendingPhotos = usePendingPhotos();
   const isEdit = mode === 'edit';
 
   const {
@@ -160,7 +163,21 @@ export function ListingForm({ mode = 'create', categories, listing }) {
       const { listing: saved } = isEdit
         ? await updateListing(listing.id, payload)
         : await createListing(payload);
-      router.push(`/listings/${saved.id}`);
+
+      let failedPhotos = 0;
+      if (!isEdit) {
+        for (const { file } of pendingPhotos.photos) {
+          try {
+            await uploadListingPhoto(saved.id, file);
+          } catch {
+            failedPhotos += 1;
+          }
+        }
+      }
+
+      router.push(
+        failedPhotos > 0 ? `/listings/${saved.id}/edit?photos=failed` : `/listings/${saved.id}`
+      );
       router.refresh();
     } catch (err) {
       if (!applyApiErrors(err, setError, FIELDS)) {
@@ -264,6 +281,15 @@ export function ListingForm({ mode = 'create', categories, listing }) {
           />
         )}
       </div>
+
+      {!isEdit && (
+        <PendingPhotos
+          photos={pendingPhotos.photos}
+          problems={pendingPhotos.problems}
+          onAdd={pendingPhotos.add}
+          onRemove={pendingPhotos.remove}
+        />
+      )}
 
       <FormField
         label="What would you like in return?"

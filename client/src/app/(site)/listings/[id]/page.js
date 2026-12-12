@@ -4,6 +4,7 @@ import { notFound } from 'next/navigation';
 import { OwnerActions } from '@/components/listings/OwnerActions';
 import { Alert } from '@/components/ui/Alert';
 import { fetchListing } from '@/lib/listing-api';
+import { ListingGallery } from '@/components/listings/ListingGallery';
 
 const KIND_LABEL = { item: 'Thing', service: 'Service' };
 const CONDITION_LABEL = { new: 'New', 'like-new': 'Like new', good: 'Good', fair: 'Fair' };
@@ -51,7 +52,12 @@ export async function generateMetadata({ params }) {
   return {
     title: listing.title,
     description,
-    openGraph: { title: listing.title, description, type: 'website' },
+    openGraph: {
+      title: listing.title,
+      description,
+      type: 'website',
+      ...(listing.photos?.[0] && { images: [{ url: listing.photos[0].url }] }),
+    },
   };
 }
 
@@ -85,6 +91,8 @@ export default async function ListingPage({ params }) {
 
       <div className="mt-6 grid gap-8 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
         <article>
+          <ListingGallery photos={listing.photos} title={title} />
+
           <p className="text-foreground-muted flex flex-wrap items-center gap-2 text-sm">
             <span className="rounded-control bg-primary-soft text-primary px-2 py-0.5 font-medium">
               {KIND_LABEL[kind] ?? kind}
