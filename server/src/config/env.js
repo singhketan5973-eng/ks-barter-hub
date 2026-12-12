@@ -14,6 +14,7 @@ const envSchema = z.object({
 
   AI_SUGGESTIONS_ENABLED: z.stringbool().default(true),
   AI_MODEL_DTYPE: z.enum(['fp32', 'q8']).default('fp32'),
+  PUBLIC_API_ORIGIN: z.url().default('http://localhost:5000'),
 });
 
 const parsed = envSchema.safeParse(process.env);

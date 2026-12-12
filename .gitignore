@@ -24,3 +24,5 @@ __pycache__/
 .ai-cache/
 
 ml/data/cifar10/
+
+server/uploads/

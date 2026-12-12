@@ -2,6 +2,7 @@ import Category, { CATEGORY_KINDS } from '../models/Category.js';
 import Listing, { LISTING_STATUSES } from '../models/Listing.js';
 import User, { USER_STATUSES } from '../models/User.js';
 import { ApiError } from '../utils/ApiError.js';
+import { toPhoto } from '../utils/photos.js';
 
 const MAX_ACTIVE_LISTINGS = 50;
 
@@ -27,7 +28,17 @@ function toListingResponse(listing) {
     condition: listing.condition,
     serviceMode: listing.serviceMode,
     durationMinutes: listing.durationMinutes,
+
+    coverPhoto: listing.photos?.[0]
+      ? {
+          url: toPhoto(listing.photos[0]).thumbUrl,
+          width: listing.photos[0].width,
+          height: listing.photos[0].height,
+        }
+      : null,
+    photoCount: listing.photos?.length ?? 0,
     availability: listing.availability,
+    photos: (listing.photos ?? []).map(toPhoto),
     category: category && {
       id: category.id,
       name: category.name,
@@ -45,7 +56,7 @@ function toListingResponse(listing) {
   };
 }
 
-async function requireActiveUser(userId) {
+export async function requireActiveUser(userId) {
   const user = await User.findById(userId).select('status city');
   if (!user || user.status !== USER_STATUSES.ACTIVE) {
     throw new ApiError(403, 'This account is not active');

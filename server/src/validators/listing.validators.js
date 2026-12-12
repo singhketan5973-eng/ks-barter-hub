@@ -142,3 +142,7 @@ export const myListingsSchemas = {
     ...pagination,
   }),
 };
+
+export const photoParamSchemas = {
+  params: z.object({ id: objectId, photoId: objectId }),
+};

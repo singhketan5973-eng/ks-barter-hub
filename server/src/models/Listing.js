@@ -17,6 +17,17 @@ const isService = function () {
   return this.kind === CATEGORY_KINDS.SERVICE;
 };
 
+const MAX_PHOTOS = 6;
+
+const photoSchema = new mongoose.Schema(
+  {
+    key: { type: String, required: true },
+    width: Number,
+    height: Number,
+  },
+  { timestamps: { createdAt: true, updatedAt: false } }
+);
+
 const listingSchema = new mongoose.Schema(
   {
     owner: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true },
@@ -71,6 +82,12 @@ const listingSchema = new mongoose.Schema(
       enum: Object.values(LISTING_STATUSES),
       default: LISTING_STATUSES.ACTIVE,
     },
+
+    photos: {
+      type: [photoSchema],
+      default: [],
+      validate: [(photos) => photos.length <= MAX_PHOTOS, `At most ${MAX_PHOTOS} photos`],
+    },
   },
   { timestamps: true }
 );
@@ -92,5 +109,7 @@ listingSchema.set('toJSON', {
     return ret;
   },
 });
+
+export const MAX_LISTING_PHOTOS = MAX_PHOTOS;
 
 export default mongoose.model('Listing', listingSchema);

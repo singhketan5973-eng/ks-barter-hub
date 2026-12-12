@@ -32,3 +32,11 @@ export const suggestLimiter = rateLimit({
   legacyHeaders: false,
   message: { message: 'Too many suggestions requested, please slow down' },
 });
+
+export const photoUploadLimiter = rateLimit({
+  windowMs: 60 * 60 * 1000,
+  limit: env.NODE_ENV === 'production' ? 60 : 600,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: { message: 'You are uploading too quickly, please try again later' },
+});
